@@ -1,0 +1,115 @@
+{
+  "Backend Python Engineer": [
+    "Redis",
+    "AWS",
+    "FastAPI",
+    "Kafka",
+    "Django",
+    "PostgreSQL",
+    "Celery",
+    "Docker",
+    "Python",
+    "Elasticsearch"
+  ],
+  "Business Analyst": [
+    "SQL",
+    "Agile",
+    "Python",
+    "Data Modeling",
+    "Looker",
+    "JIRA",
+    "Power BI",
+    "Tableau",
+    "Excel"
+  ],
+  "Data Engineer": [
+    "Python",
+    "BigQuery",
+    "AWS",
+    "Terraform",
+    "Kafka",
+    "Airflow",
+    "Spark",
+    "SQL",
+    "dbt",
+    "Snowflake"
+  ],
+  "DevOps Engineer": [
+    "Kubernetes",
+    "AWS",
+    "Bash",
+    "Prometheus",
+    "Jenkins",
+    "Terraform",
+    "Docker",
+    "Linux",
+    "Python",
+    "GitHub Actions"
+  ],
+  "Frontend Engineer": [
+    "Vue.js",
+    "React",
+    "Tailwind CSS",
+    "JavaScript",
+    "GraphQL",
+    "Webpack",
+    "TypeScript",
+    "Jest",
+    "CSS"
+  ],
+  "Full Stack Engineer": [
+    "JavaScript",
+    "TypeScript",
+    "Redis",
+    "Kubernetes",
+    "Docker",
+    "React",
+    "AWS",
+    "Node.js",
+    "PostgreSQL",
+    "GraphQL"
+  ],
+  "ML Engineer": [
+    "Airflow",
+    "PyTorch",
+    "Docker",
+    "AWS SageMaker",
+    "Kubernetes",
+    "MLflow",
+    "TensorFlow",
+    "CUDA",
+    "Python",
+    "Spark"
+  ],
+  "Product Manager": [
+    "Product Roadmap",
+    "SQL",
+    "Machine Learning Basics",
+    "Agile",
+    "Stakeholder Management",
+    "JIRA",
+    "AB Testing"
+  ],
+  "Security Engineer": [
+    "Wireshark",
+    "Penetration Testing",
+    "Python",
+    "CISSP",
+    "SIEM",
+    "AWS Security",
+    "Firewalls",
+    "Linux"
+  ],
+  "Senior Data Scientist": [
+    "TensorFlow",
+    "Statistics",
+    "SQL",
+    "scikit-learn",
+    "Tableau",
+    "AWS",
+    "NLP",
+    "Machine Learning",
+    "Spark",
+    "Python"
+  ]
+}

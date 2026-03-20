@@ -1,0 +1,176 @@
+{
+  "Accountant": [
+    "MS Office",
+    "Problem Solving",
+    "Communication",
+    "Leadership",
+    "Project Management"
+  ],
+  "Business Analyst": [
+    "Scrum",
+    "Power BI",
+    "Tableau",
+    "JIRA",
+    "UML",
+    "Agile",
+    "SQL",
+    "Requirements Analysis",
+    "Excel"
+  ],
+  "Civil Engineer": [
+    "Problem Solving",
+    "Project Management",
+    "Communication",
+    "Leadership",
+    "MS Office"
+  ],
+  "Data Science": [
+    "Deep Learning",
+    "NumPy",
+    "Python",
+    "scikit-learn",
+    "NLP",
+    "pandas",
+    "PyTorch",
+    "SQL",
+    "TensorFlow",
+    "Tableau",
+    "R",
+    "Machine Learning"
+  ],
+  "DevOps Engineer": [
+    "Bash",
+    "GitHub Actions",
+    "Docker",
+    "GCP",
+    "Azure",
+    "Kubernetes",
+    "Ansible",
+    "AWS",
+    "Linux",
+    "Jenkins",
+    "Terraform"
+  ],
+  "ETL Developer": [
+    "AWS Glue",
+    "Kafka",
+    "SQL",
+    "Python",
+    "Data Warehousing",
+    "Spark",
+    "Informatica",
+    "Hadoop",
+    "dbt",
+    "SSIS"
+  ],
+  "Finance": [
+    "SAP",
+    "Python",
+    "Excel",
+    "Risk Analysis",
+    "VBA",
+    "Power BI",
+    "Bloomberg",
+    "SQL",
+    "Financial Modeling"
+  ],
+  "HR": [
+    "Recruitment",
+    "Performance Review",
+    "Excel",
+    "Talent Management",
+    "Communication",
+    "HRMS",
+    "Onboarding"
+  ],
+  "Information-Technology": [
+    "Python",
+    "Linux",
+    "Networking",
+    "SQL",
+    "Active Directory",
+    "AWS",
+    "Java",
+    "Cybersecurity",
+    "VMware"
+  ],
+  "Java Developer": [
+    "Hibernate",
+    "Maven",
+    "REST APIs",
+    "Microservices",
+    "Java",
+    "Git",
+    "MySQL",
+    "JUnit",
+    "Docker",
+    "Spring Boot"
+  ],
+  "Mechanical Engineer": [
+    "Leadership",
+    "Project Management",
+    "Communication",
+    "MS Office",
+    "Problem Solving"
+  ],
+  "Network Security Engineer": [
+    "VPN",
+    "Wireshark",
+    "SIEM",
+    "IDS/IPS",
+    "Penetration Testing",
+    "Firewalls",
+    "Linux",
+    "Python"
+  ],
+  "Python Developer": [
+    "REST APIs",
+    "Kubernetes",
+    "Flask",
+    "Docker",
+    "FastAPI",
+    "GraphQL",
+    "Django",
+    "pytest",
+    "PostgreSQL",
+    "Redis",
+    "Python"
+  ],
+  "SAP Developer": [
+    "MS Office",
+    "Project Management",
+    "Leadership",
+    "Communication",
+    "Problem Solving"
+  ],
+  "Sales": [
+    "Communication",
+    "Leadership",
+    "Project Management",
+    "Problem Solving",
+    "MS Office"
+  ],
+  "Testing": [
+    "Regression Testing",
+    "Postman",
+    "JIRA",
+    "TestNG",
+    "Cypress",
+    "Selenium",
+    "Python",
+    "API Testing",
+    "JUnit"
+  ],
+  "Web Designing": [
+    "Bootstrap",
+    "CSS",
+    "Photoshop",
+    "Vue.js",
+    "HTML",
+    "Figma",
+    "Tailwind CSS",
+    "React",
+    "WordPress",
+    "JavaScript"
+  ]
+}

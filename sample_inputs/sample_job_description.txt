@@ -1,0 +1,37 @@
+Senior Full-Stack Engineer — FinTech Startup
+Location: Remote | Salary: $120,000 – $160,000
+
+ABOUT THE ROLE
+We are looking for a Senior Full-Stack Engineer to join our growing platform team.
+You will architect and build scalable services powering our financial data platform used by 500,000+ users.
+
+RESPONSIBILITIES
+- Design and implement microservices using Python (FastAPI) and Node.js
+- Build React-based frontends with TypeScript and GraphQL
+- Architect and manage cloud infrastructure on AWS (EC2, S3, Lambda, RDS)
+- Containerize services using Docker and orchestrate with Kubernetes
+- Implement CI/CD pipelines with GitHub Actions and Terraform for IaC
+- Work with distributed data systems (Kafka, Redis, Elasticsearch)
+- Conduct code reviews, mentor junior engineers
+- Collaborate with product and data teams
+
+REQUIRED SKILLS
+Languages: Python, TypeScript, JavaScript
+Frameworks: FastAPI, React, Node.js
+Cloud: AWS (EC2, S3, Lambda, RDS, CloudWatch)
+Containers: Docker, Kubernetes
+Databases: PostgreSQL, Redis, MongoDB
+Tools: Git, Terraform, GitHub Actions, CI/CD
+Messaging: Kafka
+APIs: REST APIs, GraphQL
+Other: Microservices Architecture, System Design, Agile
+
+NICE TO HAVE
+- Experience with Machine Learning pipelines
+- Knowledge of Apache Spark or Flink
+- Contributions to open source projects
+
+REQUIREMENTS
+- 5+ years of software engineering experience
+- Bachelor's degree in CS or equivalent
+- Strong system design and architecture skills

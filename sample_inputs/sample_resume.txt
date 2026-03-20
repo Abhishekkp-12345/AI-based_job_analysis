@@ -1,0 +1,38 @@
+JOHN SMITH
+Software Engineer | john.smith@email.com | LinkedIn: linkedin.com/in/johnsmith | GitHub: github.com/johnsmith
+
+SUMMARY
+Passionate software engineer with 3 years of experience building web applications using Python and JavaScript. 
+Experienced in REST API development, database design, and agile methodologies.
+
+EXPERIENCE
+
+Software Engineer — TechCorp Inc. (Jan 2022 – Present)
+- Built and maintained REST APIs using Flask and PostgreSQL
+- Developed frontend interfaces with HTML, CSS, and vanilla JavaScript
+- Collaborated in Agile/Scrum teams with weekly sprints
+- Used Git and GitHub for version control
+- Deployed applications on Heroku
+
+Junior Developer — WebAgency Ltd. (Jun 2021 – Dec 2021)
+- Assisted in building e-commerce features using Python
+- Wrote unit tests with pytest
+- Optimized SQL queries for performance
+
+EDUCATION
+B.Tech in Computer Science — State University, 2021
+GPA: 3.6 / 4.0
+
+SKILLS
+Languages: Python, JavaScript, HTML, CSS, SQL
+Frameworks: Flask, jQuery
+Databases: PostgreSQL, SQLite
+Tools: Git, GitHub, VS Code, Postman
+Methodologies: Agile, Scrum
+
+PROJECTS
+- Personal Blog API: Built RESTful blog API with Flask + PostgreSQL. Implemented JWT auth.
+- Task Manager: JavaScript SPA for task management with localStorage.
+
+CERTIFICATIONS
+- Python for Everybody — Coursera (2021)

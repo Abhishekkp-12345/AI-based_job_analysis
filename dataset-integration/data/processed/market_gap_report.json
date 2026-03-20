@@ -1,0 +1,48 @@
+{
+  "dataset_stats": {
+    "source": "synthetic",
+    "total_resumes": 300,
+    "resume_categories": 17,
+    "total_jobs": 200,
+    "job_titles": 10,
+    "avg_experience_years": 6.1
+  },
+  "common_skills": [
+    "Docker",
+    "Kubernetes",
+    "SQL",
+    "Python",
+    "Linux",
+    "JIRA",
+    "AWS",
+    "Tableau"
+  ],
+  "market_gaps": [
+    "React",
+    "GraphQL",
+    "Spark",
+    "Redis",
+    "Kafka",
+    "TensorFlow",
+    "Terraform",
+    "TypeScript",
+    "Agile",
+    "Airflow",
+    "PostgreSQL",
+    "JavaScript"
+  ],
+  "over_supplied": [
+    "Power BI",
+    "REST APIs",
+    "JUnit",
+    "Performance Review",
+    "Leadership",
+    "Problem Solving",
+    "Communication",
+    "MS Office",
+    "Project Management",
+    "Excel",
+    "Recruitment",
+    "Java"
+  ]
+}

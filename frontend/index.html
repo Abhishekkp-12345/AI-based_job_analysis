@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Adaptive Onboarding Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:#080c14;--surface:#0d1321;--surface2:#111827;
+    --border:rgba(99,179,237,0.12);--border2:rgba(99,179,237,0.3);
+    --accent:#63b3ed;--accent2:#9f7aea;--accent3:#68d391;--accent4:#f6ad55;--danger:#fc8181;
+    --text:#e2e8f0;--muted:#718096;--card:rgba(13,19,33,0.9);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(99,179,237,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,179,237,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:0.15;pointer-events:none;z-index:0;animation:drift 20s ease-in-out infinite alternate;}
+  .orb1{width:500px;height:500px;background:#63b3ed;top:-200px;left:-100px;}
+  .orb2{width:400px;height:400px;background:#9f7aea;bottom:-150px;right:-100px;animation-delay:-10s;}
+  .orb3{width:300px;height:300px;background:#68d391;top:40%;left:40%;animation-delay:-5s;}
+  @keyframes drift{from{transform:translate(0,0);}to{transform:translate(40px,30px);}}
+  .app{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 24px 80px;}
+  header{padding:36px 0 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);margin-bottom:48px;flex-wrap:wrap;gap:12px;}
+  .logo{display:flex;align-items:center;gap:14px;}
+  .logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 24px rgba(99,179,237,0.3);}
+  .logo-text h1{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .logo-text p{font-size:11px;color:var(--muted);letter-spacing:0.05em;margin-top:1px;}
+  .header-badges{display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{padding:4px 12px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:500;}
+  .badge-ai{background:rgba(99,179,237,0.1);color:var(--accent);border:1px solid rgba(99,179,237,0.2);}
+  .badge-yt{background:rgba(252,129,129,0.1);color:#fc8181;border:1px solid rgba(252,129,129,0.25);}
+  .hero{text-align:center;margin-bottom:56px;}
+  .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:20px;background:rgba(159,122,234,0.1);border:1px solid rgba(159,122,234,0.2);color:var(--accent2);font-size:12px;font-family:'JetBrains Mono',monospace;margin-bottom:20px;}
+  .hero h2{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,56px);font-weight:800;line-height:1.1;letter-spacing:-2px;margin-bottom:16px;}
+  .hero h2 span{background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero p{color:var(--muted);font-size:17px;max-width:560px;margin:0 auto;line-height:1.6;}
+  .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;}
+  @media(max-width:768px){.upload-grid{grid-template-columns:1fr;}}
+  .upload-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;transition:border-color 0.2s;backdrop-filter:blur(12px);}
+  .upload-card:hover{border-color:rgba(99,179,237,0.3);}
+  .upload-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .upload-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .upload-icon.resume{background:rgba(99,179,237,0.1);} .upload-icon.jd{background:rgba(159,122,234,0.1);}
+  .upload-header h3{font-size:15px;font-weight:600;} .upload-header p{font-size:12px;color:var(--muted);margin-top:1px;}
+  .drop-zone{border:1.5px dashed var(--border);border-radius:14px;padding:24px 20px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+  .drop-zone:hover{border-color:var(--accent);background:rgba(99,179,237,0.04);}
+  .drop-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .drop-zone .dz-icon{font-size:28px;opacity:0.5;} .drop-zone .dz-text{font-size:13px;color:var(--muted);}
+  .drop-zone .dz-accent{color:var(--accent);font-weight:500;} .drop-zone .dz-types{font-size:11px;color:var(--muted);opacity:0.6;font-family:'JetBrains Mono',monospace;}
+  .file-name{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--accent3);}
+  textarea{width:100%;min-height:130px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;padding:14px;resize:vertical;outline:none;transition:border-color 0.2s;line-height:1.6;}
+  textarea:focus{border-color:var(--accent);} textarea::placeholder{color:var(--muted);opacity:0.5;}
+  .generate-btn{width:100%;padding:18px 32px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 8px 32px rgba(99,179,237,0.25);}
+  .generate-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(99,179,237,0.35);}
+  .generate-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+  .btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;}
+  .loading-state{display:flex;flex-direction:column;align-items:center;gap:20px;padding:60px 20px;text-align:center;}
+  .spinner-ring{width:56px;height:56px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-step{font-size:14px;color:var(--muted);font-family:'JetBrains Mono',monospace;animation:pulse 1.5s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+  .loading-steps-track{display:flex;gap:8px;}
+  .step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background 0.3s;}
+  .step-dot.active{background:var(--accent);box-shadow:0 0 8px var(--accent);} .step-dot.done{background:var(--accent3);}
+  .error-state{background:rgba(252,129,129,0.08);border:1px solid rgba(252,129,129,0.25);border-radius:16px;padding:24px;display:flex;gap:14px;align-items:flex-start;}
+  .error-title{font-weight:600;color:var(--danger);margin-bottom:4px;} .error-msg{font-size:13px;color:var(--muted);}
+  .results-container{animation:fadeUp 0.5s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;}
+  .results-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-1px;}
+  .results-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{padding:9px 18px;border-radius:10px;border:1px solid var(--border);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:7px;}
+  .btn-ghost{background:transparent;color:var(--muted);} .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-primary{background:rgba(99,179,237,0.1);color:var(--accent);border-color:rgba(99,179,237,0.3);} .btn-primary:hover{background:rgba(99,179,237,0.2);}
+  .btn-success{background:rgba(104,211,145,0.1);color:var(--accent3);border-color:rgba(104,211,145,0.3);} .btn-success:hover{background:rgba(104,211,145,0.2);}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:32px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;backdrop-filter:blur(8px);transition:transform 0.2s;}
+  .stat-card:hover{transform:translateY(-2px);}
+  .stat-value{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1;margin-bottom:4px;}
+  .stat-label{font-size:12px;color:var(--muted);}
+  .c-blue{color:var(--accent);} .c-purple{color:var(--accent2);} .c-green{color:var(--accent3);} .c-orange{color:var(--accent4);} .c-red{color:var(--danger);}
+  .match-bar-container{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:32px;}
+  .match-bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;}
+  .match-bar-track{height:8px;border-radius:4px;background:rgba(255,255,255,0.06);overflow:hidden;}
+  .match-bar-fill{height:100%;border-radius:4px;transition:width 1s ease;box-shadow:0 0 12px rgba(99,179,237,0.4);}
+  .tabs{display:flex;gap:4px;margin-bottom:28px;background:rgba(0,0,0,0.3);border-radius:14px;padding:5px;border:1px solid var(--border);overflow-x:auto;}
+  .tab-btn{flex:1;min-width:110px;padding:10px 14px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .tab-btn.active{background:var(--surface2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+  .tab-count{padding:1px 7px;border-radius:8px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+  .tc-missing{background:rgba(252,129,129,0.15);color:var(--danger);}
+  .section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .skill-tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .skill-tag{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:default;animation:tagPop 0.3s ease both;}
+  @keyframes tagPop{from{opacity:0;transform:scale(0.85);}to{opacity:1;transform:scale(1);}}
+  .tag-missing{background:rgba(252,129,129,0.12);color:var(--danger);border:1px solid rgba(252,129,129,0.25);}
+  .tag-weak{background:rgba(246,173,85,0.12);color:var(--accent4);border:1px solid rgba(246,173,85,0.25);}
+  .tag-matched{background:rgba(104,211,145,0.12);color:var(--accent3);border:1px solid rgba(104,211,145,0.25);}
+  .tag-neutral{background:rgba(99,179,237,0.08);color:var(--accent);border:1px solid rgba(99,179,237,0.18);}
+  .gap-table{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .gap-table-header{display:grid;grid-template-columns:1fr 1fr 1fr 80px;padding:12px 20px;background:rgba(0,0,0,0.3);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);}
+  .gap-table-row{display:grid;grid-template-columns:1fr 1fr 1fr 80px;padding:13px 20px;border-bottom:1px solid var(--border);font-size:13px;transition:background 0.15s;align-items:center;}
+  .gap-table-row:last-child{border-bottom:none;} .gap-table-row:hover{background:rgba(99,179,237,0.04);}
+  .priority-badge{padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600;text-transform:uppercase;width:fit-content;}
+  .p-high{background:rgba(252,129,129,0.15);color:var(--danger);} .p-medium{background:rgba(246,173,85,0.15);color:var(--accent4);} .p-low{background:rgba(104,211,145,0.15);color:var(--accent3);}
+  .roadmap-summary-bar{display:flex;align-items:center;gap:12px;background:rgba(99,179,237,0.05);border:1px solid rgba(99,179,237,0.15);border-radius:14px;padding:16px 22px;margin-bottom:28px;flex-wrap:wrap;}
+  .roadmap-summary-bar .label{color:var(--muted);} .roadmap-summary-bar .value{font-weight:600;color:var(--accent);}
+  .phase-card{position:relative;margin-bottom:20px;animation:fadeUp 0.4s ease both;}
+  .phase-header{display:flex;align-items:center;gap:14px;padding:18px 22px;background:var(--card);border:1px solid var(--border);border-radius:16px 16px 0 0;cursor:pointer;transition:border-color 0.2s;user-select:none;}
+  .phase-header:hover{border-color:rgba(99,179,237,0.3);} .phase-header.closed{border-radius:16px;}
+  .phase-num{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;flex-shrink:0;}
+  .phase-meta{flex:1;} .phase-name{font-size:15px;font-weight:600;} .phase-dur{font-size:12px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+  .phase-chevron{color:var(--muted);transition:transform 0.2s;font-size:16px;} .phase-chevron.closed{transform:rotate(-90deg);}
+  .phase-module-count{padding:3px 10px;border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;}
+  .phase-body{border:1px solid rgba(99,179,237,0.2);border-top:none;border-radius:0 0 16px 16px;overflow:hidden;background:rgba(13,19,33,0.7);}
+  .module-item{padding:18px 22px;border-bottom:1px solid var(--border);animation:fadeUp 0.3s ease both;}
+  .module-item:last-child{border-bottom:none;}
+  .module-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .module-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .module-name{font-size:15px;font-weight:600;}
+  .module-type-badge{padding:2px 9px;border-radius:8px;font-size:11px;font-weight:600;text-transform:uppercase;}
+  .mt-missing{background:rgba(252,129,129,0.12);color:var(--danger);} .mt-weak{background:rgba(246,173,85,0.12);color:var(--accent4);} .mt-prereq{background:rgba(159,122,234,0.12);color:var(--accent2);}
+  .module-hours{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--muted);white-space:nowrap;}
+  .reasoning-box{background:rgba(159,122,234,0.06);border-left:3px solid var(--accent2);border-radius:0 10px 10px 0;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--muted);line-height:1.6;}
+  .reasoning-box strong{color:var(--accent2);}
+  .subtopics-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .subtopic-tag{padding:3px 10px;border-radius:7px;font-size:11px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;}
+  .resources-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .resource-link{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9px;font-size:12px;background:rgba(99,179,237,0.06);border:1px solid rgba(99,179,237,0.18);color:var(--accent);text-decoration:none;transition:all 0.2s;font-weight:500;}
+  .resource-link:hover{background:rgba(99,179,237,0.12);transform:translateY(-1px);}
+  .resource-type{font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,0.3);font-family:'JetBrains Mono',monospace;}
+  .progress-wrapper{display:flex;align-items:center;gap:12px;padding:10px 22px 14px;border-top:1px solid var(--border);}
+  .prog-label{font-size:12px;color:var(--muted);white-space:nowrap;}
+  .prog-bar-track{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,0.06);overflow:hidden;}
+  .prog-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent3),var(--accent));transition:width 0.5s ease;}
+  .prog-pct{font-size:12px;color:var(--accent3);font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .module-check{display:flex;align-items:center;gap:8px;margin-top:12px;}
+  .check-btn{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;font-size:12px;color:transparent;}
+  .check-btn.checked{background:var(--accent3);border-color:var(--accent3);color:white;}
+  .check-label{font-size:12px;color:var(--muted);cursor:pointer;} .check-label.done{text-decoration:line-through;opacity:0.6;}
+  .graph-container{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;overflow-x:auto;}
+  .graph-title{font-size:13px;color:var(--muted);margin-bottom:20px;font-family:'JetBrains Mono',monospace;}
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  @media(max-width:768px){.profile-grid{grid-template-columns:1fr;}}
+  .ph-1{background:rgba(99,179,237,0.12);color:var(--accent);} .ph-2{background:rgba(159,122,234,0.12);color:var(--accent2);}
+  .ph-3{background:rgba(104,211,145,0.12);color:var(--accent3);} .ph-4{background:rgba(246,173,85,0.12);color:var(--accent4);} .ph-5{background:rgba(252,129,129,0.12);color:var(--danger);}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;}
+  .empty-state span{display:block;font-size:32px;margin-bottom:10px;}
+  .sample-btn{background:rgba(104,211,145,0.08);border:1px solid rgba(104,211,145,0.2);color:var(--accent3);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+  .sample-btn:hover{background:rgba(104,211,145,0.14);}
+  .api-note{background:rgba(246,173,85,0.07);border:1px solid rgba(246,173,85,0.2);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--accent4);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+  /* Chatbot */
+  .chatbot-toggle{position:fixed;bottom:28px;right:28px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 24px rgba(99,179,237,0.35);transition:transform 0.2s;z-index:1000;}
+  .chatbot-toggle:hover{transform:scale(1.1);}
+  .chatbot-panel{position:fixed;bottom:92px;right:28px;width:360px;max-height:520px;background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,0.5);z-index:1000;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.3s ease;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .chat-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.3);}
+  .chat-avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .chat-header h4{font-size:14px;font-weight:600;flex:1;}
+  .chat-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;}
+  .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+  .chat-msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+  .chat-msg.assistant{align-self:flex-start;background:rgba(99,179,237,0.1);border:1px solid rgba(99,179,237,0.2);border-radius:4px 14px 14px 14px;}
+  .chat-msg.user{align-self:flex-end;background:rgba(159,122,234,0.15);border:1px solid rgba(159,122,234,0.25);border-radius:14px 4px 14px 14px;}
+  .chat-msg.loading{color:var(--muted);animation:pulse 1.5s ease-in-out infinite;}
+  .chat-input-row{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;}
+  .chat-input{flex:1;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;padding:9px 13px;outline:none;}
+  .chat-input:focus{border-color:var(--accent);}
+  .chat-send{padding:9px 14px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;color:white;font-size:14px;cursor:pointer;}
+  .chat-send:disabled{opacity:0.5;cursor:not-allowed;}
+  /* YouTube */
+  .yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:12px;}
+  .yt-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all 0.3s;text-decoration:none;display:block;}
+  .yt-card:hover{transform:translateY(-6px);border-color:rgba(252,129,129,0.4);box-shadow:0 14px 44px rgba(252,99,99,0.18);}
+  .yt-thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1a0505,#2d1010);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .yt-thumb-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(252,129,129,0.18),rgba(159,122,234,0.12));animation:thumbPulse 3s ease-in-out infinite;}
+  @keyframes thumbPulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+  .yt-play{width:52px;height:52px;background:rgba(255,30,30,0.88);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:1;transition:transform 0.25s;box-shadow:0 4px 20px rgba(255,0,0,0.35);}
+  .yt-card:hover .yt-play{transform:scale(1.18);background:rgba(255,0,0,1);}
+  .yt-skill-pill{position:absolute;top:10px;left:10px;padding:3px 10px;background:rgba(0,0,0,0.72);border-radius:20px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);border:1px solid rgba(99,179,237,0.3);z-index:1;}
+  .yt-dur{position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.78);padding:2px 7px;border-radius:5px;font-size:11px;font-family:'JetBrains Mono',monospace;color:#fff;z-index:1;}
+  .yt-info{padding:14px;} .yt-title{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:7px;color:var(--text);}
+  .yt-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);}
+  .yt-channel{display:flex;align-items:center;gap:5px;} .yt-ch-dot{width:6px;height:6px;border-radius:50%;background:var(--danger);flex-shrink:0;}
+  .yt-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .yt-fb{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s;}
+  .yt-fb:hover,.yt-fb.active{border-color:rgba(252,129,129,0.4);color:#fc8181;background:rgba(252,129,129,0.07);}
+  .yt-intro{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6;}
+  /* Export Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:2000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+  .modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:32px;max-width:500px;width:90%;box-shadow:0 24px 80px rgba(0,0,0,0.5);animation:modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes modalPop{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  .modal-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:5px;}
+  .modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.5;}
+  .export-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+  .export-opt{padding:18px;border-radius:14px;border:1.5px solid var(--border);background:rgba(255,255,255,0.02);cursor:pointer;transition:all 0.25s;text-align:center;}
+  .export-opt:hover{border-color:var(--border2);transform:translateY(-3px);}
+  .export-opt.sel{border-color:var(--accent);background:rgba(99,179,237,0.08);}
+  .export-opt .eicon{font-size:26px;display:block;margin-bottom:8px;}
+  .export-opt .ename{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .export-opt .edesc{font-size:11px;color:var(--muted);line-height:1.4;}
+  .modal-btns{display:flex;gap:10px;justify-content:flex-end;}
+  .mbtn{padding:10px 22px;border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;border:1px solid var(--border);}
+  .mbtn-cancel{background:transparent;color:var(--muted);}
+  .mbtn-ok{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;}
+  .mbtn-ok:hover{transform:translateY(-2px);}
+  /* Print */
+  @media print{
+    .orb,.chatbot-toggle,.chatbot-panel,.tabs,.results-actions,header,#tab-youtube{display:none!important;}
+    body{background:#fff!important;color:#000!important;}
+    .upload-card,.stat-card,.phase-body,.reasoning-box,.module-item,.gap-table{background:#f8f9fa!important;border:1px solid #ddd!important;}
+    .phase-body{display:block!important;}
+    a{color:#0066cc!important;}
+  }
+  ::-webkit-scrollbar{width:6px;height:6px;} ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <div class="logo-text"><h1>OnboardAI</h1><p>ADAPTIVE LEARNING ENGINE</p></div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-ai">Claude-Powered</span>
+      <span class="badge badge-yt">▶ YouTube</span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-eyebrow">✦ AI-Driven Skill Gap Analysis</div>
+    <h2>Your Personal <span>Learning Roadmap</span><br/>Starts Here</h2>
+    <p>Paste your resume and a job description. Our AI analyzes skill gaps and generates a tailored, dependency-ordered learning path with YouTube video suggestions.</p>
+  </div>
+
+  <div id="upload-section">
+    <div class="api-note">
+      ⚡ <strong>Quick Start:</strong> Click <strong>⚡ Load Sample</strong> on both cards, then click <strong>Generate Roadmap</strong>.
+      Make sure to set your API key on line 3 of the &lt;script&gt; section.
+    </div>
+
+    <div class="upload-grid">
+      <div class="upload-card">
+        <div class="upload-header">
+          <div class="upload-icon resume">📄</div>
+          <div><h3>Your Resume</h3><p>Paste text or upload file</p></div>
+        </div>
+        <div class="drop-zone" id="resume-drop">
+          <input type="file" id="resume-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('resume',this)">
+          <div class="dz-icon">📋</div>
+          <div class="dz-text">Drop file or <span class="dz-accent">browse</span></div>
+          <div class="dz-types">PDF • DOCX • TXT</div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">or paste text</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <textarea id="resume-text" placeholder="Paste your resume text here...&#10;&#10;Name, skills, experience, education..."></textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="sample-btn" onclick="loadSampleResume()">⚡ Load Sample</button>
+        </div>
+      </div>
+
+      <div class="upload-card">
+        <div class="upload-header">
+          <div class="upload-icon jd">💼</div>
+          <div><h3>Job Description</h3><p>Paste text or upload file</p></div>
+        </div>
+        <div class="drop-zone" id="jd-drop">
+          <input type="file" id="jd-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('jd',this)">
+          <div class="dz-icon">🎯</div>
+          <div class="dz-text">Drop file or <span class="dz-accent">browse</span></div>
+          <div class="dz-types">PDF • DOCX • TXT</div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace">or paste text</span>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <textarea id="jd-text" placeholder="Paste the job description here...&#10;&#10;Required skills, responsibilities, qualifications..."></textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="sample-btn" onclick="loadSampleJD()">⚡ Load Sample</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" onclick="generateRoadmap()">
+      <div class="btn-inner"><span>🚀</span><span>Generate My Learning Roadmap</span></div>
+    </button>
+  </div>
+
+  <div id="loading-section" style="display:none">
+    <div class="upload-card">
+      <div class="loading-state">
+        <div class="spinner-ring"></div>
+        <div class="loading-step" id="loading-step-text">Initializing AI analysis...</div>
+        <div class="loading-steps-track" id="loading-dots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="error-section" style="display:none">
+    <div class="error-state">
+      <div style="font-size:20px;flex-shrink:0">⚠️</div>
+      <div>
+        <div class="error-title">Analysis Failed</div>
+        <div class="error-msg" id="error-msg"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="resetForm()" style="margin-top:12px">← Try Again</button>
+  </div>
+
+  <div id="results-section" style="display:none">
+    <div class="results-container">
+      <div class="results-header">
+        <h2 class="results-title">🎓 Your Learning Roadmap</h2>
+        <div class="results-actions">
+          <button class="btn btn-ghost" onclick="resetForm()">← New Analysis</button>
+          <button class="btn btn-primary" onclick="downloadJSON()">⬇ JSON</button>
+          <button class="btn btn-success" onclick="openExportModal()">📥 Export / Print</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="match-bar-container" id="match-bar"></div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="roadmap" onclick="switchTab('roadmap')">🗺️ Roadmap</button>
+        <button class="tab-btn" data-tab="gaps" onclick="switchTab('gaps')">🎯 Skill Gaps <span class="tab-count tc-missing" id="gaps-count">0</span></button>
+        <button class="tab-btn" data-tab="skills" onclick="switchTab('skills')">💡 Skills Profile</button>
+        <button class="tab-btn" data-tab="graph" onclick="switchTab('graph')">🔗 Graph</button>
+        <button class="tab-btn" data-tab="youtube" onclick="switchTab('youtube')">▶ YouTube <span class="tab-count" style="background:rgba(252,129,129,0.15);color:#fc8181" id="yt-count">0</span></button>
+      </div>
+      <div id="tab-roadmap"></div>
+      <div id="tab-gaps" style="display:none"></div>
+      <div id="tab-skills" style="display:none"></div>
+      <div id="tab-graph" style="display:none"></div>
+      <div id="tab-youtube" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<button class="chatbot-toggle" onclick="toggleChat()" id="chat-toggle-btn">🤖</button>
+<div class="chatbot-panel" id="chatbot-panel" style="display:none">
+  <div class="chat-header">
+    <div class="chat-avatar">🧠</div>
+    <h4>OnboardAI Assistant</h4>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg assistant">👋 Hi! Load samples and generate your roadmap first, then ask me anything!</div>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" type="text" placeholder="Ask about your roadmap..." onkeypress="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()" id="chat-send-btn">➤</button>
+  </div>
+</div>
+
+<div id="export-modal" style="display:none">
+  <div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay'))closeModal()">
+    <div class="modal-box">
+      <div class="modal-title">📥 Export Your Roadmap</div>
+      <div class="modal-sub">Choose how you'd like to save or share your personalized learning roadmap.</div>
+      <div class="export-grid">
+        <div class="export-opt sel" id="eopt-pdf" onclick="selExport('pdf')"><span class="eicon">📄</span><div class="ename">PDF Download</div><div class="edesc">Opens print dialog. Choose "Save as PDF".</div></div>
+        <div class="export-opt" id="eopt-print" onclick="selExport('print')"><span class="eicon">🖨️</span><div class="ename">Print</div><div class="edesc">Send directly to your printer.</div></div>
+        <div class="export-opt" id="eopt-json" onclick="selExport('json')"><span class="eicon">{ }</span><div class="ename">JSON File</div><div class="edesc">Download raw roadmap data.</div></div>
+        <div class="export-opt" id="eopt-text" onclick="selExport('text')"><span class="eicon">📝</span><div class="ename">Copy Text</div><div class="edesc">Paste into Notion, Obsidian, etc.</div></div>
+      </div>
+      <div class="modal-btns">
+        <button class="mbtn mbtn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="mbtn mbtn-ok" onclick="runExport()">Export Now ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// ⚡ SET YOUR API KEY HERE
+// Get it from: https://console.anthropic.com
+// ════════════════════════════════════════
+const ANTHROPIC_API_KEY ="YOUR_API_KEY_HERE";
+const BACKEND_URL = "http://127.0.0.1:8000";
+
+// ─── STATE ────────────────────────────
+let analysisResult = null;
+window.analysisResult = null;
+let completedModules = new Set();
+let currentTab = 'roadmap';
+let chatOpen = false;
+let chatHistory = [];
+let selectedExportType = 'pdf';
+
+const STEPS = [
+  "Parsing documents...","Extracting skills with AI...","Analyzing skill gaps...",
+  "Classifying experience level...","Generating learning path...","Finding YouTube resources...","Finalizing roadmap...",
+];
+
+const SAMPLE_RESUME = `JANE DOE
+Software Engineer | jane@example.com
+
+SUMMARY
+Software engineer with 3 years experience in Python web development.
+
+EXPERIENCE
+Software Engineer — TechCorp (2022 – Present)
+- Built REST APIs using Flask + PostgreSQL
+- Developed UIs with HTML, CSS, JavaScript
+- Used Git, GitHub for version control
+
+Junior Developer — WebCo (2021 – 2022)
+- Python scripting, SQL optimization
+
+SKILLS
+Python, JavaScript, HTML, CSS, SQL, Flask, PostgreSQL, Git, REST APIs, Agile
+
+EDUCATION
+B.Tech Computer Science, 2021`;
+
+const SAMPLE_JD = `Senior Full-Stack Engineer — FinTech Startup
+Remote | $130,000–$160,000
+
+REQUIRED SKILLS
+Python, TypeScript, JavaScript, React, Node.js, FastAPI
+AWS, Docker, Kubernetes, Terraform
+PostgreSQL, Redis, MongoDB, Kafka
+REST APIs, GraphQL, Microservices, System Design
+
+REQUIREMENTS
+5+ years experience, strong system design skills`;
+
+// ─── FILE HANDLING ────────────────────
+function handleFileSelect(type, input) {
+  if (!input.files || input.files.length === 0) return;
+  const file = input.files[0];
+  const drop = document.getElementById(type + '-drop');
+  drop.innerHTML = `
+    <input type="file" id="${type}-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('${type}',this)">
+    <div class="dz-icon">⏳</div>
+    <div class="dz-text">Reading ${file.name}...</div>`;
+
+  if (file.name.endsWith('.txt')) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById(type + '-text').value = e.target.result;
+      drop.innerHTML = `<input type="file" id="${type}-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('${type}',this)">
+        <div class="dz-icon">✅</div><div class="file-name">📎 ${file.name}</div>`;
+    };
+    reader.readAsText(file);
+  } else {
+    // Send to backend for PDF/DOCX
+    const fd = new FormData();
+    fd.append('file', file);
+    fetch(BACKEND_URL + '/extract-text', { method: 'POST', body: fd })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        document.getElementById(type + '-text').value = data.text || '';
+        drop.innerHTML = `<input type="file" id="${type}-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('${type}',this)">
+          <div class="dz-icon">✅</div><div class="file-name">📎 ${file.name} — extracted!</div>`;
+      })
+      .catch(function() {
+        drop.innerHTML = `<input type="file" id="${type}-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('${type}',this)">
+          <div class="dz-icon">⚠️</div>
+          <div class="dz-text" style="color:var(--accent4)">Could not read file. Please paste text manually.</div>`;
+      });
+  }
+}
+
+['resume-drop','jd-drop'].forEach(function(id) {
+  const el = document.getElementById(id);
+  el.addEventListener('dragover', function(e) { e.preventDefault(); el.style.borderColor='var(--accent)'; });
+  el.addEventListener('dragleave', function() { el.style.borderColor=''; });
+  el.addEventListener('drop', function(e) { e.preventDefault(); el.style.borderColor=''; handleFileSelect(id.replace('-drop',''), {files:e.dataTransfer.files}); });
+});
+
+function loadSampleResume() {
+  document.getElementById('resume-text').value = SAMPLE_RESUME;
+  document.getElementById('resume-drop').innerHTML = `
+    <input type="file" id="resume-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('resume',this)">
+    <div class="dz-icon">✅</div><div class="file-name">⚡ Sample resume loaded</div>
+    <div class="dz-types">Click to replace with your own file</div>`;
+}
+
+function loadSampleJD() {
+  document.getElementById('jd-text').value = SAMPLE_JD;
+  document.getElementById('jd-drop').innerHTML = `
+    <input type="file" id="jd-file" accept=".pdf,.docx,.txt" onchange="handleFileSelect('jd',this)">
+    <div class="dz-icon">✅</div><div class="file-name">⚡ Sample JD loaded</div>
+    <div class="dz-types">Click to replace with your own file</div>`;
+}
+
+// ─── MAIN ANALYSIS ────────────────────
+async function generateRoadmap() {
+  const resumeText = document.getElementById('resume-text').value.trim();
+  const jdText = document.getElementById('jd-text').value.trim();
+  if (!resumeText || !jdText) {
+    alert('Please provide both a resume and a job description.\n\nClick the ⚡ Load Sample buttons to try with example data.');
+    return;
+  }
+  showLoading();
+  try {
+    const result = await callBackendAndEnrich(resumeText, jdText);
+    analysisResult = result;
+    window.analysisResult = result;
+    showResults(result);
+  } catch (err) {
+    showError(err.message || 'Analysis failed. Make sure the backend is running on port 8000.');
+  }
+}
+
+async function callBackendAndEnrich(resumeText, jdText) {
+  let si = 0;
+  const iv = setInterval(function() { if (si < STEPS.length) updateLoadingStep(si++); }, 800);
+  try {
+    // Call backend
+    const fd = new FormData();
+    fd.append('resume_text', resumeText);
+    fd.append('jd_text', jdText);
+    const res = await fetch(BACKEND_URL + '/analyze-text', { method: 'POST', body: fd });
+    clearInterval(iv);
+    if (!res.ok) {
+      const err = await res.json().catch(function() { return {}; });
+      throw new Error(err.detail || 'Backend error ' + res.status + '. Is uvicorn running? Run: cd backend && uvicorn main:app --reload --port 8000');
+    }
+    const data = await res.json();
+    // Add YouTube suggestions if API key is set
+    if (ANTHROPIC_API_KEY && ANTHROPIC_API_KEY !== 'YOUR_API_KEY') {
+      try { data.youtube_suggestions = await fetchYouTubeSuggestions(data.gap_report); } catch(e) { data.youtube_suggestions = []; }
+    } else {
+      data.youtube_suggestions = [];
+    }
+    return data;
+  } catch(err) {
+    clearInterval(iv);
+    throw err;
+  }
+}
+
+async function fetchYouTubeSuggestions(gap) {
+  const missing = (gap.missing || []).slice(0, 5).map(function(s) { return s.skill; });
+  if (!missing.length) return [];
+  const res = await fetch(BACKEND_URL + '/youtube-suggestions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ missing_skills: missing, api_key: ANTHROPIC_API_KEY })
+  });
+  const d = await res.json();
+  return d.suggestions || [];
+}
+async function fetchYouTubeSuggestionsOLD(gap){}
+// ─── LOADING / ERROR / RESET ──────────
+function showLoading() {
+  document.getElementById('upload-section').style.display='none';
+  document.getElementById('loading-section').style.display='block';
+  document.getElementById('error-section').style.display='none';
+  document.getElementById('results-section').style.display='none';
+  const dots = document.getElementById('loading-dots');
+  dots.innerHTML = STEPS.map(function(_,i) { return '<div class="step-dot" id="dot-'+i+'"></div>'; }).join('');
+  updateLoadingStep(0);
+}
+function updateLoadingStep(idx) {
+  document.getElementById('loading-step-text').textContent = STEPS[idx] || 'Finalizing...';
+  for (let i=0;i<STEPS.length;i++) {
+    const d=document.getElementById('dot-'+i);
+    if(d) d.className='step-dot'+(i<idx?' done':i===idx?' active':'');
+  }
+}
+function showError(msg) {
+  document.getElementById('loading-section').style.display='none';
+  document.getElementById('error-section').style.display='block';
+  document.getElementById('error-msg').textContent=msg;
+}
+function resetForm() {
+  document.getElementById('upload-section').style.display='block';
+  document.getElementById('loading-section').style.display='none';
+  document.getElementById('error-section').style.display='none';
+  document.getElementById('results-section').style.display='none';
+  analysisResult=null; window.analysisResult=null; completedModules=new Set();
+}
+
+// ─── RENDER ───────────────────────────
+function showResults(data) {
+  document.getElementById('loading-section').style.display='none';
+  document.getElementById('results-section').style.display='block';
+  renderStats(data); renderMatchBar(data.gap_report); renderGapsCount(data.gap_report);
+  renderRoadmapTab(data.roadmap); renderGapsTab(data.gap_report);
+  renderSkillsTab(data.resume_skills,data.jd_skills,data.gap_report);
+  renderGraphTab(data.roadmap); renderYouTubeTab(data.youtube_suggestions,data.gap_report);
+  setTimeout(function(){document.getElementById('results-section').scrollIntoView({behavior:'smooth',block:'start'});},100);
+  chatHistory=[{role:'assistant',content:'✅ Roadmap ready! Match rate: '+(data.gap_report?.match_percent||0)+'%, '+(data.gap_report?.missing?.length||0)+' skills to learn over '+(data.roadmap?.total_duration_weeks||0)+' weeks. Ask me anything!'}];
+  renderChatMessages();
+}
+
+function renderStats(data) {
+  const g=data.gap_report, l=data.user_level, r=data.roadmap;
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-value c-blue">${Math.round(g?.match_percent||0)}%</div><div class="stat-label">Skills Match</div></div>
+    <div class="stat-card"><div class="stat-value c-red">${g?.missing?.length||0}</div><div class="stat-label">Missing Skills</div></div>
+    <div class="stat-card"><div class="stat-value c-orange">${g?.weak?.length||0}</div><div class="stat-label">Weak Skills</div></div>
+    <div class="stat-card"><div class="stat-value c-green">${g?.matched?.length||0}</div><div class="stat-label">Matched</div></div>
+    <div class="stat-card"><div class="stat-value c-purple">${l?.level||'N/A'}</div><div class="stat-label">Your Level</div></div>
+    <div class="stat-card"><div class="stat-value c-blue">${r?.total_duration_weeks||0}w</div><div class="stat-label">Duration</div></div>
+    <div class="stat-card"><div class="stat-value c-orange">${r?.total_hours||0}h</div><div class="stat-label">Total Hours</div></div>
+    <div class="stat-card"><div class="stat-value c-green">${r?.phases?.length||0}</div><div class="stat-label">Phases</div></div>`;
+}
+
+function renderMatchBar(g) {
+  const pct=g?.match_percent||0;
+  const color=pct>=70?'var(--accent3)':pct>=40?'var(--accent4)':'var(--danger)';
+  document.getElementById('match-bar').innerHTML=`
+    <div class="match-bar-label"><span>Skill Match Rate</span><span style="color:${color};font-weight:700;font-family:'JetBrains Mono',monospace">${pct}%</span></div>
+    <div class="match-bar-track"><div class="match-bar-fill" id="mbf" style="width:0%;background:linear-gradient(90deg,${color},var(--accent))"></div></div>
+    <div style="display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap">
+      <span>📋 ${g?.total_resume_skills||0} resume</span><span>🎯 ${g?.total_jd_skills||0} required</span>
+      <span style="color:var(--accent3)">✅ ${g?.matched?.length||0} matched</span>
+      <span style="color:var(--danger)">❌ ${g?.missing?.length||0} missing</span>
+      <span style="color:var(--accent4)">⚡ ${g?.weak?.length||0} weak</span>
+    </div>`;
+  setTimeout(function(){const el=document.getElementById('mbf');if(el)el.style.width=pct+'%';},200);
+}
+
+function renderGapsCount(g) { document.getElementById('gaps-count').textContent=(g?.missing?.length||0)+(g?.weak?.length||0); }
+
+function renderRoadmapTab(roadmap) {
+  if (!roadmap?.phases?.length) { document.getElementById('tab-roadmap').innerHTML='<div class="empty-state"><span>✅</span>No gaps found — you already match this role!</div>'; return; }
+  const phColors=['ph-1','ph-2','ph-3','ph-4','ph-5'];
+  let html=`<div class="roadmap-summary-bar"><span><span class="label">Summary:</span> <span class="value">${roadmap.summary||''}</span></span></div>`;
+  roadmap.phases.forEach(function(phase,pi) {
+    const pc=phColors[pi%phColors.length];
+    html+=`<div class="phase-card">
+      <div class="phase-header" onclick="togglePhase(${pi})" id="phh-${pi}">
+        <div class="phase-num ${pc}">${phase.phase_number}</div>
+        <div class="phase-meta"><div class="phase-name">${phase.phase_name}</div>
+          <div class="phase-dur">⏱ ${phase.duration_weeks} week${phase.duration_weeks!==1?'s':''} · ${phase.modules?.length||0} modules</div></div>
+        <div class="phase-module-count ${pc}">${phase.modules?.length||0}</div>
+        <div class="phase-chevron" id="phc-${pi}">▼</div>
+      </div>
+      <div class="phase-body" id="phb-${pi}">
+        ${(phase.modules||[]).map(function(mod,mi){return renderModule(mod,pi,mi);}).join('')}
+        ${renderPhaseProgress(phase,pi)}
+      </div>
+    </div>`;
+  });
+  document.getElementById('tab-roadmap').innerHTML=html;
+}
+
+function renderModule(mod,pi,mi) {
+  const tc=mod.type==='missing'?'mt-missing':mod.type==='weak'?'mt-weak':'mt-prereq';
+  const done=completedModules.has(pi+'-'+mi);
+  return `<div class="module-item" id="mi-${pi}-${mi}" style="${done?'opacity:0.55':''}">
+    <div class="module-top">
+      <div class="module-title-row">
+        <div class="module-name">${mod.skill}</div>
+        <span class="module-type-badge ${tc}">${mod.type}</span>
+        ${mod.priority==='high'?'<span style="font-size:11px;color:var(--danger)">🔴 High</span>':''}
+      </div>
+      <div class="module-hours">⏱ ${mod.estimated_hours}h</div>
+    </div>
+    ${mod.reasoning?`<div class="reasoning-box"><strong>💡 Why:</strong> ${mod.reasoning}</div>`:''}
+    ${mod.subtopics?.length?`<div style="margin-bottom:10px"><div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em">Topics</div><div class="subtopics-list">${mod.subtopics.map(function(s){return '<span class="subtopic-tag">'+s+'</span>';}).join('')}</div></div>`:''}
+    ${mod.resources?.length?`<div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em">Resources</div><div class="resources-list">${mod.resources.map(function(r){return '<a href="'+r.url+'" target="_blank" rel="noopener" class="resource-link">🔗 '+r.title+' <span class="resource-type">'+r.type+'</span></a>';}).join('')}</div></div>`:''}
+    ${mod.dependencies?.length?`<div style="margin-top:8px;font-size:11px;color:var(--muted)">📌 Prerequisites: ${mod.dependencies.map(function(d){return '<span style="color:var(--accent2)">'+d+'</span>';}).join(', ')}</div>`:''}
+    <div class="module-check">
+      <button class="check-btn ${done?'checked':''}" onclick="toggleComplete('${pi}','${mi}')">${done?'✓':''}</button>
+      <span class="check-label ${done?'done':''}" onclick="toggleComplete('${pi}','${mi}')">${done?'Completed ✓':'Mark as complete'}</span>
+    </div>
+  </div>`;
+}
+
+function renderPhaseProgress(phase,pi) {
+  const tot=phase.modules?.length||0;
+  const dn=(phase.modules||[]).filter(function(_,mi){return completedModules.has(pi+'-'+mi);}).length;
+  const pct=tot?Math.round(dn/tot*100):0;
+  return `<div class="progress-wrapper"><span class="prog-label">Progress</span><div class="prog-bar-track"><div class="prog-bar-fill" id="pp-${pi}" style="width:${pct}%"></div></div><span class="prog-pct" id="ppct-${pi}">${pct}%</span></div>`;
+}
+
+function renderGapsTab(g) {
+  const all=[...(g?.missing||[]).map(function(s){return {...s,row_type:'missing',jd_skill:s.skill};}), ...(g?.weak||[]).map(function(s){return {...s,row_type:'weak'};})];
+  if(!all.length){document.getElementById('tab-gaps').innerHTML='<div class="empty-state"><span>🎉</span>No significant skill gaps!</div>';return;}
+  document.getElementById('tab-gaps').innerHTML=`<div class="gap-table">
+    <div class="gap-table-header"><span>Required Skill</span><span>Your Skill</span><span>Gap Type</span><span>Priority</span></div>
+    ${all.map(function(r,i){return `<div class="gap-table-row" style="animation-delay:${i*.04}s">
+      <span style="font-weight:600">${r.jd_skill}</span>
+      <span style="color:var(--muted)">${r.resume_skill||'—'}</span>
+      <span><span class="module-type-badge ${r.row_type==='missing'?'mt-missing':'mt-weak'}">${r.row_type}</span></span>
+      <span><span class="priority-badge p-${r.priority||'medium'}">${r.priority||'medium'}</span></span>
+    </div>`;}).join('')}
+  </div>`;
+}
+
+function renderSkillsTab(resume,jd,gap) {
+  const mset=new Set((gap?.matched||[]).map(function(s){return (s.resume_skill||'').toLowerCase();}));
+  const miss=new Set((gap?.missing||[]).map(function(s){return (s.skill||'').toLowerCase();}));
+  const wset=new Set((gap?.weak||[]).map(function(s){return (s.jd_skill||'').toLowerCase();}));
+  function tc(s){const l=s.toLowerCase();return miss.has(l)?'tag-missing':wset.has(l)?'tag-weak':mset.has(l)?'tag-matched':'tag-neutral';}
+  document.getElementById('tab-skills').innerHTML=`
+    <div class="profile-grid">
+      <div class="upload-card">
+        <div class="section-title">📄 Resume Skills</div>
+        <div style="margin-bottom:14px"><div class="section-title" style="font-size:11px">Technical</div>
+          <div class="skill-tags">${(resume?.technical_skills||[]).map(function(s,i){return '<span class="skill-tag '+tc(s)+'" style="animation-delay:'+i*.03+'s">'+s+'</span>';}).join('')||'<span style="color:var(--muted)">None found</span>'}</div></div>
+        <div><div class="section-title" style="font-size:11px">Tools</div>
+          <div class="skill-tags">${(resume?.tools_technologies||[]).map(function(s,i){return '<span class="skill-tag '+tc(s)+'" style="animation-delay:'+i*.03+'s">'+s+'</span>';}).join('')||'<span style="color:var(--muted)">None found</span>'}</div></div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)">
+          Experience: <strong style="color:var(--text)">${resume?.experience_years||0} years</strong> &nbsp;·&nbsp;
+          Domains: <strong style="color:var(--text)">${(resume?.domains||['General']).join(', ')}</strong>
+        </div>
+      </div>
+      <div>
+        <div class="upload-card">
+          <div class="section-title">🎯 Job Requirements</div>
+          <div style="margin-bottom:14px"><div class="section-title" style="font-size:11px">Required Technical</div>
+            <div class="skill-tags">${(jd?.technical_skills||[]).map(function(s){return '<span class="skill-tag '+(mset.has(s.toLowerCase())?'tag-matched':'tag-missing')+'">'+s+'</span>';}).join('')}</div></div>
+          <div><div class="section-title" style="font-size:11px">Required Tools</div>
+            <div class="skill-tags">${(jd?.tools_technologies||[]).map(function(s){return '<span class="skill-tag '+(mset.has(s.toLowerCase())?'tag-matched':'tag-missing')+'">'+s+'</span>';}).join('')}</div></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span class="skill-tag tag-matched" style="padding:2px 8px">✓</span>Matched</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span class="skill-tag tag-weak" style="padding:2px 8px">~</span>Weak</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:12px"><span class="skill-tag tag-missing" style="padding:2px 8px">✕</span>Missing</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderGraphTab(roadmap) {
+  const nodes=roadmap?.graph_nodes||[];
+  if(!nodes.length){document.getElementById('tab-graph').innerHTML='<div class="empty-state"><span>🔗</span>No graph data.</div>';return;}
+  const W=900,H=400;const phases={};
+  nodes.forEach(function(n){const p=n.phase||1;if(!phases[p])phases[p]=[];phases[p].push(n);});
+  const pKeys=Object.keys(phases).sort();
+  const xGap=W/(pKeys.length+1);const pos={};
+  pKeys.forEach(function(p,pi){phases[p].forEach(function(n,ni){pos[n.id]={x:xGap*(pi+1),y:(H/(phases[p].length+1))*(ni+1)};});});
+  const cols=['#63b3ed','#9f7aea','#68d391','#f6ad55','#fc8181'];
+  let edges='',nsvg='';
+  nodes.forEach(function(n){(n.deps||[]).forEach(function(d){const f=pos[d],t=pos[n.id];if(f&&t)edges+='<line x1="'+f.x+'" y1="'+f.y+'" x2="'+t.x+'" y2="'+t.y+'" stroke="rgba(99,179,237,0.2)" stroke-width="1.5" stroke-dasharray="4,4"/>';});});
+  nodes.forEach(function(n){const p=pos[n.id];if(!p)return;const c=cols[(parseInt(n.phase)-1)%cols.length];nsvg+='<g transform="translate('+p.x+','+p.y+')"><circle r="22" fill="'+c+'22" stroke="'+c+'" stroke-width="1.5"/><text text-anchor="middle" dy="0.35em" font-family="JetBrains Mono" font-size="9" fill="'+c+'">'+(n.id.length>10?n.id.slice(0,10)+'…':n.id)+'</text></g>';});
+  const leg=pKeys.map(function(p,i){return '<g transform="translate('+(i*155)+',0)"><circle r="6" fill="'+cols[i%cols.length]+'33" stroke="'+cols[i%cols.length]+'" stroke-width="1.5"/><text x="14" dy="0.35em" font-family="Space Grotesk" font-size="11" fill="#718096">Phase '+p+'</text></g>';}).join('');
+  document.getElementById('tab-graph').innerHTML='<div class="graph-container"><div class="graph-title">Skill dependency graph — arrows show learning prerequisites</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-height:280px">'+edges+nsvg+'<g transform="translate(20,20)">'+leg+'</g></svg></div>';
+}
+
+// ─── YOUTUBE ──────────────────────────
+function renderYouTubeTab(yt,gap) {
+  const el=document.getElementById('tab-youtube');if(!el)return;
+  if(!yt?.length){
+    el.innerHTML='<div class="empty-state"><span>▶</span>No YouTube suggestions yet.<br/><br/><small style="color:var(--muted)">Set your ANTHROPIC_API_KEY on line 3 of the script section in index.html</small></div>';
+    return;
+  }
+  const total=(yt||[]).reduce(function(a,s){return a+(s.videos?.length||0);},0);
+  const ytEl=document.getElementById('yt-count');if(ytEl)ytEl.textContent=total;
+  const skills=['All',...yt.map(function(s){return s.skill;})];
+  el.innerHTML=`<div class="yt-intro">📹 Curated YouTube tutorials for every skill. Click any card to watch.</div>
+    <div class="yt-filters" id="ytfr">${skills.map(function(s){return '<button class="yt-fb'+(s==='All'?' active':'')+'" onclick="ytF(\''+s+'\')">'+ s+'</button>';}).join('')}</div>
+    <div class="yt-grid" id="ytg">${buildYTC(yt,'All')}</div>`;
+}
+
+window.ytF=function(filter){
+  document.querySelectorAll('.yt-fb').forEach(function(b){b.classList.toggle('active',b.textContent===filter);});
+  const g=document.getElementById('ytg');
+  if(g)g.innerHTML=buildYTC(window.analysisResult?.youtube_suggestions||[],filter);
+};
+
+function buildYTC(yt,filter) {
+  const lvlCol={'Beginner':'var(--accent3)','Intermediate':'var(--accent4)','Advanced':'var(--danger)'};
+  const cards=(filter==='All'?yt:yt.filter(function(s){return s.skill===filter;})).flatMap(function(s){return (s.videos||[]).map(function(v){return {...v,skill:s.skill};});});
+  if(!cards.length)return '<div class="empty-state" style="grid-column:1/-1"><span>🎬</span>No videos for this filter.</div>';
+  return cards.map(function(v,i){return `
+    <a href="${v.url}" target="_blank" rel="noopener" class="yt-card" style="animation-delay:${i*.06}s">
+      <div class="yt-thumb"><div class="yt-thumb-bg"></div><div class="yt-play">▶</div>
+        <div class="yt-skill-pill">${v.skill}</div><div class="yt-dur">${v.duration||'—'}</div></div>
+      <div class="yt-info">
+        <div class="yt-title">${v.title}</div>
+        <div class="yt-meta"><div class="yt-channel"><div class="yt-ch-dot"></div>${v.channel}</div><div>${v.views||''}</div></div>
+        ${v.level?'<div style="font-size:11px;color:'+(lvlCol[v.level]||'var(--muted)')+';margin-top:4px">'+v.level+'</div>':''}
+        ${v.description?'<div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5">'+v.description+'</div>':''}
+      </div>
+    </a>`;}).join('');
+}
+
+// ─── INTERACTIONS ─────────────────────
+function togglePhase(pi) {
+  const body=document.getElementById('phb-'+pi);
+  const hdr=document.getElementById('phh-'+pi);
+  const chev=document.getElementById('phc-'+pi);
+  const isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'block';
+  chev.classList.toggle('closed',isOpen);
+  hdr.classList.toggle('closed',isOpen);
+}
+
+function toggleComplete(pi,mi) {
+  const key=pi+'-'+mi;
+  if(completedModules.has(key))completedModules.delete(key);else completedModules.add(key);
+  const mod=analysisResult?.roadmap?.phases[pi]?.modules[mi];
+  if(mod){const el=document.getElementById('mi-'+pi+'-'+mi);if(el)el.outerHTML=renderModule(mod,pi,mi);}
+  const phase=analysisResult?.roadmap?.phases[pi];
+  if(phase){
+    const tot=phase.modules?.length||0;
+    const dn=(phase.modules||[]).filter(function(_,mi2){return completedModules.has(pi+'-'+mi2);}).length;
+    const pct=tot?Math.round(dn/tot*100):0;
+    const pf=document.getElementById('pp-'+pi);if(pf)pf.style.width=pct+'%';
+    const pc=document.getElementById('ppct-'+pi);if(pc)pc.textContent=pct+'%';
+  }
+}
+
+function switchTab(tab) {
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
+  ['roadmap','gaps','skills','graph','youtube'].forEach(function(t){
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+}
+
+// ─── EXPORT ───────────────────────────
+function downloadJSON() {
+  if(!analysisResult)return;
+  const b=new Blob([JSON.stringify(analysisResult,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='learning_roadmap.json';a.click();
+}
+function openExportModal(){document.getElementById('export-modal').style.display='flex';selExport('pdf');}
+function closeModal(){document.getElementById('export-modal').style.display='none';}
+function selExport(type){
+  selectedExportType=type;
+  ['pdf','print','json','text'].forEach(function(t){const el=document.getElementById('eopt-'+t);if(el)el.classList.toggle('sel',t===type);});
+}
+function runExport(){
+  closeModal();
+  if(selectedExportType==='pdf'||selectedExportType==='print')exportPDF();
+  else if(selectedExportType==='json')downloadJSON();
+  else copyText();
+}
+
+function exportPDF() {
+  const data=window.analysisResult;if(!data)return;
+  const {roadmap:r,gap_report:g,user_level:l,youtube_suggestions:yt}=data;
+  const w=window.open('','_blank');
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const ytHTML=(yt||[]).slice(0,4).map(function(s){return '<div style="margin-bottom:14px"><div style="font-weight:700;color:#7c3aed;font-size:14px;margin-bottom:6px">▶ '+s.skill+'</div>'+(s.videos||[]).map(function(v){return '<div style="margin-left:12px;padding:7px 10px;border-left:3px solid #e9d5ff;margin-bottom:6px"><div style="font-weight:600;font-size:13px">'+v.title+'</div><div style="font-size:12px;color:#718096">'+v.channel+' · '+( v.duration||'')+' · '+(v.views||'')+'</div><a href="'+v.url+'" style="font-size:12px;color:#2563eb">'+v.url+'</a></div>';}).join('')+'</div>';}).join('');
+  w.document.write('<!DOCTYPE html><html><head><title>Learning Roadmap</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;color:#1a202c;padding:32px;max-width:800px;margin:0 auto;font-size:13px;line-height:1.6}h1{font-size:24px;font-weight:800;color:#1a1a2e;margin-bottom:3px}.sub{color:#7c3aed;font-size:13px;margin-bottom:20px;font-weight:600}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 20px}.stat{text-align:center;padding:12px;background:#f8f9fa;border-radius:10px;border:1px solid #e2e8f0}.sv{font-size:22px;font-weight:800;color:#1a1a2e}.sl{font-size:10px;color:#718096;margin-top:1px}.bar-wrap{background:#eff6ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 16px;margin-bottom:18px}.bar-t{height:7px;background:#e2e8f0;border-radius:4px;margin:7px 0;overflow:hidden}.bar-f{height:100%;background:linear-gradient(90deg,#0ea5e9,#7c3aed);border-radius:4px}h2{font-size:15px;font-weight:700;color:#1a1a2e;margin:18px 0 8px;border-bottom:2px solid #e2e8f0;padding-bottom:5px}.reason{background:#faf5ff;border-left:3px solid #7c3aed;padding:6px 12px;font-size:11px;color:#4a4a6a;margin:5px 0}.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;margin:2px;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569}.miss{background:#fff5f5;color:#c53030;border-color:#fed7d7}.phbox{background:#fafafa;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;page-break-inside:avoid}.modbox{padding:9px 11px;margin:7px 0;background:white;border:1px solid #e2e8f0;border-radius:7px}a{color:#2563eb}footer{text-align:center;margin-top:28px;color:#718096;font-size:11px;border-top:1px solid #e2e8f0;padding-top:12px}</style></head><body>');
+  w.document.write('<h1>🎓 AI-Adaptive Learning Roadmap</h1><div class="sub">Generated by OnboardAI · '+date+'</div>');
+  w.document.write('<div class="stats"><div class="stat"><div class="sv">'+Math.round(g?.match_percent||0)+'%</div><div class="sl">MATCH</div></div><div class="stat"><div class="sv">'+(g?.missing?.length||0)+'</div><div class="sl">MISSING</div></div><div class="stat"><div class="sv">'+(r?.total_duration_weeks||0)+'w</div><div class="sl">WEEKS</div></div><div class="stat"><div class="sv">'+(r?.total_hours||0)+'h</div><div class="sl">HOURS</div></div></div>');
+  w.document.write('<div class="bar-wrap"><strong>Level:</strong> '+(l?.level||'')+' &nbsp;·&nbsp; <strong>Experience:</strong> '+(l?.experience_years||0)+' years<div class="bar-t"><div class="bar-f" style="width:'+(g?.match_percent||0)+'%"></div></div><span style="font-size:11px;color:#718096">'+(g?.matched?.length||0)+' matched · '+(g?.missing?.length||0)+' missing · '+(g?.weak?.length||0)+' weak</span></div>');
+  w.document.write('<h2>📋 Summary</h2><p>'+(r?.summary||'')+'</p>');
+  w.document.write('<h2>🎯 Skill Gaps</h2>');
+  (g?.missing||[]).forEach(function(s){w.document.write('<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span class="tag miss">❌ MISSING</span> <strong>'+s.skill+'</strong> <span style="color:#718096">'+s.priority+' priority</span></div>');});
+  (g?.weak||[]).forEach(function(s){w.document.write('<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:12px"><span class="tag" style="background:#fffbeb;color:#92400e">⚡ WEAK</span> <strong>'+s.jd_skill+'</strong> <span style="color:#718096">vs '+s.resume_skill+'</span></div>');});
+  w.document.write('<h2>🗺️ Learning Phases</h2>');
+  (r?.phases||[]).forEach(function(ph){
+    w.document.write('<div class="phbox"><div style="font-weight:700">Phase '+ph.phase_number+': '+ph.phase_name+' — '+ph.duration_weeks+' weeks</div><div style="font-size:11px;color:#718096;margin-top:2px">'+(ph.description||'')+'</div>');
+    (ph.modules||[]).forEach(function(m){
+      w.document.write('<div class="modbox"><div style="display:flex;justify-content:space-between"><strong>'+m.skill+'</strong><span style="font-size:11px;color:#718096">⏱ '+m.estimated_hours+'h</span></div>');
+      if(m.reasoning)w.document.write('<div class="reason">💡 '+m.reasoning+'</div>');
+      if(m.subtopics?.length)w.document.write('<div style="margin:4px 0">'+m.subtopics.map(function(s){return '<span class="tag">'+s+'</span>';}).join('')+'</div>');
+      if(m.resources?.length)m.resources.forEach(function(res){w.document.write('<div style="font-size:11px"><a href="'+res.url+'">🔗 '+res.title+'</a></div>');});
+      w.document.write('</div>');
+    });
+    w.document.write('</div>');
+  });
+  if(ytHTML)w.document.write('<h2>▶ YouTube Suggestions</h2>'+ytHTML);
+  w.document.write('<footer>OnboardAI Adaptive Learning Engine</footer></body></html>');
+  w.document.close();
+  setTimeout(function(){w.print();},700);
+}
+
+function copyText() {
+  const data=window.analysisResult;if(!data)return;
+  const {roadmap:r,gap_report:g,user_level:l}=data;
+  let t='AI-ADAPTIVE LEARNING ROADMAP\n'+'='.repeat(48)+'\n';
+  t+='Profile: '+(l?.level)+' · '+(l?.experience_years)+' yrs\nMatch: '+(g?.match_percent)+'%\n'+(r?.summary)+'\n\nSKILL GAPS\n'+'-'.repeat(30)+'\n';
+  (g?.missing||[]).forEach(function(s){t+='  ❌ '+s.skill+' ['+s.priority+']\n';});
+  (g?.weak||[]).forEach(function(s){t+='  ⚡ '+s.jd_skill+' (weak)\n';});
+  t+='\nROADMAP\n'+'-'.repeat(30)+'\n';
+  (r?.phases||[]).forEach(function(ph){
+    t+='\nPhase '+ph.phase_number+': '+ph.phase_name+' ('+ph.duration_weeks+'w)\n';
+    (ph.modules||[]).forEach(function(m){t+='  • '+m.skill+' — '+m.estimated_hours+'h\n';if(m.reasoning)t+='    Why: '+m.reasoning+'\n';});
+  });
+  navigator.clipboard.writeText(t).then(function(){alert('✅ Copied to clipboard!');}).catch(function(){alert('Copy failed — use JSON export.');});
+}
+
+// ─── CHATBOT ──────────────────────────
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chatbot-panel').style.display=chatOpen?'flex':'none';
+  document.getElementById('chat-toggle-btn').textContent=chatOpen?'✕':'🤖';
+  if(chatOpen)document.getElementById('chat-input').focus();
+}
+async function sendChat(){
+  const inp=document.getElementById('chat-input');const msg=inp.value.trim();if(!msg)return;
+  inp.value='';document.getElementById('chat-send-btn').disabled=true;
+  chatHistory.push({role:'user',content:msg});renderChatMessages();
+  const loadEl=document.createElement('div');loadEl.className='chat-msg assistant loading';loadEl.textContent='Thinking...';
+  document.getElementById('chat-messages').appendChild(loadEl);scrollChat();
+  try{
+    const ctx=analysisResult?'You are a helpful learning coach. Profile: Level='+analysisResult.user_level?.level+', Missing='+analysisResult.gap_report?.missing?.map(function(s){return s.skill;}).slice(0,6).join(',')+'. Answer in 2-4 sentences.':'Answer career learning questions briefly in 2-3 sentences.';
+    if(!ANTHROPIC_API_KEY||ANTHROPIC_API_KEY==='sk-ant-your-key-here'){chatHistory.push({role:'assistant',content:'Please set your ANTHROPIC_API_KEY in index.html line 3 to use the chat feature.'});document.getElementById('chat-send-btn').disabled=false;renderChatMessages();return;}
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-54',max_tokens:350,messages:[{role:'user',content:ctx+'\n\nUser: '+msg}]})});
+    const d=await res.json();chatHistory.push({role:'assistant',content:d.content?.[0]?.text||'Could not respond.'});
+  }catch(e){chatHistory.push({role:'assistant',content:'Connection error. Check your API key.'});}
+  document.getElementById('chat-send-btn').disabled=false;renderChatMessages();
+}
+function renderChatMessages(){
+  document.getElementById('chat-messages').innerHTML=chatHistory.map(function(m){return '<div class="chat-msg '+(m.role==='user'?'user':'assistant')+'">'+m.content.replace(/\n/g,'<br/>')+'</div>';}).join('');
+  scrollChat();
+}
+function scrollChat(){const c=document.getElementById('chat-messages');c.scrollTop=c.scrollHeight;}
+</script>
+</body>
+</html>
